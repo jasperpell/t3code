@@ -2973,3 +2973,150 @@ code {
 .messages-timeline-scroll:focus-visible {
   outline: none;
 }
+
+/* Windows 11 native Acrylic Liquid Glass theme.
+   Only active inside the Electron desktop shell on win32 when preload marks
+   data-desktop-glass="win32" and the user selects the liquid-glass theme. */
+html[data-desktop-glass="win32"][data-theme-id="liquid-glass"] {
+  --glass-blur: 3px;
+  --glass-saturation: 1.4;
+  --background: transparent;
+  --app-chrome-background: transparent;
+  --toolbar-background: transparent;
+  --sidebar: transparent;
+  --sidebar-stage-fade: transparent;
+  --surface-grain: none;
+  --terminal-background: transparent;
+  --code-background: var(--lg-tint-elevated);
+  --popover: var(--lg-tint-strong);
+  --message-surface: var(--lg-tint-elevated);
+  --card: var(--lg-tint-surface);
+  --surface-raised: var(--lg-tint-elevated);
+  background: transparent !important;
+  background-image: none !important;
+}
+
+html[data-desktop-glass="win32"][data-theme-id="liquid-glass"].dark {
+  /* #66000000 in Windows ARGB = 40% black in CSS (#00000066). */
+  --lg-tint: #00000066;
+  --lg-tint-surface: rgb(0 0 0 / 28%);
+  --lg-tint-elevated: rgb(0 0 0 / 40%);
+  --lg-tint-strong: rgb(10 12 16 / 64%);
+  --lg-border: rgb(255 255 255 / 16%);
+  --lg-border-subtle: rgb(255 255 255 / 10%);
+  --lg-highlight: inset 0 1px 0 rgb(255 255 255 / 14%);
+  --lg-shadow: 0 12px 36px -12px rgb(0 0 0 / 52%);
+  --lg-thumb: rgb(255 255 255 / 22%);
+  --lg-thumb-hover: rgb(255 255 255 / 34%);
+}
+
+html[data-desktop-glass="win32"][data-theme-id="liquid-glass"]:not(.dark) {
+  /* #66FFFFFF in Windows ARGB = 40% white in CSS (#ffffff66). */
+  --lg-tint: #ffffff66;
+  --lg-tint-surface: rgb(255 255 255 / 28%);
+  --lg-tint-elevated: rgb(255 255 255 / 44%);
+  --lg-tint-strong: rgb(255 255 255 / 68%);
+  --lg-border: rgb(255 255 255 / 65%);
+  --lg-border-subtle: rgb(15 23 42 / 10%);
+  --lg-highlight: inset 0 1px 0 rgb(255 255 255 / 72%);
+  --lg-shadow: 0 12px 36px -14px rgb(15 23 42 / 18%);
+  --lg-thumb: rgb(15 23 42 / 22%);
+  --lg-thumb-hover: rgb(15 23 42 / 36%);
+}
+
+html[data-desktop-glass="win32"][data-theme-id="liquid-glass"] body {
+  background: var(--lg-tint) !important;
+  background-image: none !important;
+}
+
+html[data-desktop-glass="win32"][data-theme-id="liquid-glass"]
+  :is(
+    [data-slot="sidebar-wrapper"],
+    [data-slot="sidebar-inset"],
+    [data-slot="sidebar"],
+    [data-workspace-area="conversation"],
+    [data-chat-column]
+  ) {
+  background: transparent !important;
+  background-image: none !important;
+}
+
+html[data-desktop-glass="win32"][data-theme-id="liquid-glass"] [data-slot="sidebar-inner"] {
+  background: var(--lg-tint-surface) !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: blur(3px) saturate(1.4);
+  backdrop-filter: blur(3px) saturate(1.4);
+  border-color: var(--lg-border-subtle) !important;
+  box-shadow: var(--lg-highlight);
+}
+
+html[data-desktop-glass="win32"][data-theme-id="liquid-glass"] [data-chat-header] {
+  background: var(--lg-tint-surface) !important;
+  -webkit-backdrop-filter: blur(3px) saturate(1.4);
+  backdrop-filter: blur(3px) saturate(1.4);
+  border-bottom: 1px solid var(--lg-border-subtle);
+  box-shadow: var(--lg-highlight);
+}
+
+html[data-desktop-glass="win32"][data-theme-id="liquid-glass"]
+  [data-chat-composer-main-surface="true"] {
+  background: var(--lg-tint-elevated) !important;
+  -webkit-backdrop-filter: blur(3px) saturate(1.4);
+  backdrop-filter: blur(3px) saturate(1.4);
+  border-color: var(--lg-border) !important;
+  box-shadow: var(--lg-highlight), var(--lg-shadow);
+}
+
+html[data-desktop-glass="win32"][data-theme-id="liquid-glass"] [data-user-message-bubble] {
+  background: var(--lg-tint-elevated) !important;
+  -webkit-backdrop-filter: blur(3px) saturate(1.4);
+  backdrop-filter: blur(3px) saturate(1.4);
+  border: 1px solid var(--lg-border-subtle);
+  box-shadow: var(--lg-highlight);
+}
+
+html[data-desktop-glass="win32"][data-theme-id="liquid-glass"] [data-thread-details-card] {
+  background: var(--lg-tint-elevated) !important;
+  -webkit-backdrop-filter: blur(3px) saturate(1.4);
+  backdrop-filter: blur(3px) saturate(1.4);
+  border: 1px solid var(--lg-border) !important;
+  box-shadow: var(--lg-highlight), var(--lg-shadow);
+}
+
+html[data-desktop-glass="win32"][data-theme-id="liquid-glass"] [data-thread-terminal-drawer] {
+  background: var(--lg-tint-surface) !important;
+  -webkit-backdrop-filter: blur(3px) saturate(1.4);
+  backdrop-filter: blur(3px) saturate(1.4);
+  border-top-color: var(--lg-border-subtle) !important;
+}
+
+html[data-desktop-glass="win32"][data-theme-id="liquid-glass"]
+  :is(
+    [data-slot="popover-popup"]:not(.bg-transparent),
+    [data-slot="menu-popup"],
+    [data-slot="select-popup"],
+    [data-slot="dialog-popup"],
+    [data-slot="tooltip-popup"]
+  ) {
+  background: var(--lg-tint-strong) !important;
+  -webkit-backdrop-filter: blur(3px) saturate(1.4);
+  backdrop-filter: blur(3px) saturate(1.4);
+  border-color: var(--lg-border) !important;
+  box-shadow: var(--lg-highlight), var(--lg-shadow);
+}
+
+html[data-desktop-glass="win32"][data-theme-id="liquid-glass"] .chat-markdown-codeblock {
+  background: var(--lg-tint-elevated) !important;
+  -webkit-backdrop-filter: blur(3px) saturate(1.4);
+  backdrop-filter: blur(3px) saturate(1.4);
+  border-color: var(--lg-border-subtle) !important;
+}
+
+html[data-desktop-glass="win32"][data-theme-id="liquid-glass"] [data-slot="scroll-area-thumb"] {
+  background-color: var(--lg-thumb) !important;
+}
+
+html[data-desktop-glass="win32"][data-theme-id="liquid-glass"]
+  [data-slot="scroll-area-thumb"]:hover {
+  background-color: var(--lg-thumb-hover) !important;
+}

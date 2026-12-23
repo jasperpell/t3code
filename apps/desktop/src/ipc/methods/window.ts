@@ -50,6 +50,7 @@ import * as ElectronTheme from "../../electron/ElectronTheme.ts";
 import * as ElectronWindow from "../../electron/ElectronWindow.ts";
 import * as WslImagePaste from "../../window/WslImagePaste.ts";
 import * as DesktopWindow from "../../window/DesktopWindow.ts";
+import { setWindowGlassEnabled } from "../../window/windowGlass.ts";
 import * as Electron from "electron";
 import { msg } from "gt-i18n";
 import * as MacPermissions from "../../permissions/MacPermissions.ts";
@@ -713,6 +714,28 @@ export const syncHtmlFullscreen = DesktopIpc.makeIpcMethod({
       state.leaving = window.isFullScreen();
       window.setFullScreen(false);
     }
+  }),
+});
+
+export const syncWindowGlass = DesktopIpc.makeIpcMethod({
+  channel: IpcChannels.SYNC_WINDOW_GLASS_CHANNEL,
+  payload: Schema.Boolean,
+  result: Schema.Void,
+  handler: Effect.fn("desktop.ipc.window.syncWindowGlass")(function* (enabled, event) {
+    const electronWindow = yield* ElectronWindow.ElectronWindow;
+    const main = yield* electronWindow.main;
+    if (
+      event === undefined ||
+      Option.isNone(main) ||
+      main.value.isDestroyed() ||
+      main.value.webContents.id !== event.sender.id
+    ) {
+      return;
+    }
+    const environment = yield* DesktopEnvironment.DesktopEnvironment;
+    const electronTheme = yield* ElectronTheme.ElectronTheme;
+    const shouldUseDarkColors = yield* electronTheme.shouldUseDarkColors;
+    setWindowGlassEnabled(main.value, enabled, shouldUseDarkColors, environment.platform);
   }),
 });
 

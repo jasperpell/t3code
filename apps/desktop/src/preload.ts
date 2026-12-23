@@ -60,6 +60,35 @@ if (clientPlatform === "darwin") {
   window.addEventListener("resize", syncWindowControlInset);
 }
 
+if (clientPlatform === "win32") {
+  const syncWindowGlass = () => {
+    const root = document.documentElement;
+    if (!root) return;
+    if (root.dataset.desktopGlass !== "win32") {
+      root.dataset.desktopGlass = "win32";
+    }
+    void ipcRenderer.invoke(
+      IpcChannels.SYNC_WINDOW_GLASS_CHANNEL,
+      root.dataset.themeId === "liquid-glass",
+    );
+  };
+  let glassObserverStarted = false;
+  const startWindowGlassObserver = () => {
+    syncWindowGlass();
+    if (glassObserverStarted || !document.documentElement) return;
+    glassObserverStarted = true;
+    new MutationObserver(syncWindowGlass).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme-id"],
+    });
+  };
+  if (document.documentElement) {
+    startWindowGlassObserver();
+  } else {
+    window.addEventListener("DOMContentLoaded", startWindowGlassObserver, { once: true });
+  }
+}
+
 const syncHtmlFullscreen = () => {
   const element = document.fullscreenElement;
   // A preview guest's fullscreen surfaces here as its <webview>, which stays inside the window.
