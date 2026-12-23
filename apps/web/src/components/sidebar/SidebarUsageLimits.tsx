@@ -15,6 +15,7 @@ import {
 import { observeResize } from "../../lib/observeResize";
 import { CollapsibleSectionHeader } from "../ui/collapsible-section-header";
 import { ScrollArea } from "../ui/scroll-area";
+import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { UsageLimitsSection } from "../usage/UsageLimits";
 import { readUsagePagePreferences } from "../usage/usagePagePreferences";
 
@@ -230,50 +231,52 @@ export const SidebarUsageLimits = memo(function SidebarUsageLimits() {
       className="min-w-0 max-w-full text-xs [-webkit-app-region:no-drag] group-data-[collapsible=icon]:hidden"
     >
       {open ? (
-        <div
-          {...gripProps}
-          title={gt`Drag to resize Usage · Double-click to reset`}
-          aria-label={gt`Resize Usage height`}
-          aria-valuetext={
-            height === null ? gt`Automatic` : gt`${{ pixels: clampedHeight }} pixels`
+        <SharedTooltipTrigger
+          label={gt`Drag to resize Usage · Double-click to reset`}
+          render={
+            <div
+              {...gripProps}
+              aria-label={gt`Resize Usage height`}
+              aria-valuetext={
+                height === null ? gt`Automatic` : gt`${{ pixels: clampedHeight }} pixels`
+              }
+              className="group relative -mx-[var(--sidebar-content-inset)] flex h-2 cursor-ns-resize touch-none items-center outline-none select-none"
+            />
           }
-          className="group relative -mx-[var(--sidebar-content-inset)] flex h-2 cursor-ns-resize touch-none items-center outline-none select-none"
         >
           <span
             aria-hidden
             className="h-px w-full bg-sidebar-border/55 transition-all group-hover:h-0.5 group-hover:bg-foreground/35 group-focus-visible:h-0.5 group-focus-visible:bg-foreground/35 group-active:h-0.5 group-active:bg-foreground/35"
           />
-        </div>
+        </SharedTooltipTrigger>
       ) : null}
       <div className="mx-0.5">
-        <CollapsibleSectionHeader
-          expanded={open}
-          showRule={false}
-          onClick={toggleOpen}
-        >
+        <CollapsibleSectionHeader expanded={open} showRule={false} onClick={toggleOpen}>
           {gt`Usage`}
         </CollapsibleSectionHeader>
       </div>
       {open ? (
-        <ScrollArea
-          {...bodyProps}
-          scrollFade
-          scrollFadePadding={false}
-          viewportTabIndex={-1}
-          className="-mx-1 border-b border-sidebar-border/45 text-muted-foreground [&>[data-slot=scroll-area-viewport]]:overflow-x-hidden [&>[data-slot=scroll-area-viewport]]:[--fade-size:0.75rem]"
-        >
-          <div className="px-1.5 pt-0.5 pb-2">
-            <SidebarUsageBoundary
-              fallback={
-                <div className="px-1 py-1.5 text-[11px] text-sidebar-muted-foreground">
-                  {gt`Limits unavailable. Open Usage for details.`}
-                </div>
-              }
-            >
-              <LiveSidebarLimits />
-            </SidebarUsageBoundary>
-          </div>
-        </ScrollArea>
+        <div className="-mx-1 border-b border-sidebar-border/45 text-muted-foreground">
+          <ScrollArea
+            {...bodyProps}
+            scrollFade
+            scrollFadePadding={false}
+            viewportTabIndex={-1}
+            className="[&>[data-slot=scroll-area-viewport]]:overflow-x-hidden [&>[data-slot=scroll-area-viewport]]:[--fade-size:0.75rem]"
+          >
+            <div className="px-1.5 pt-0.5 pb-2">
+              <SidebarUsageBoundary
+                fallback={
+                  <div className="px-1 py-1.5 text-2xs text-sidebar-muted-foreground">
+                    {gt`Limits unavailable. Open Usage for details.`}
+                  </div>
+                }
+              >
+                <LiveSidebarLimits />
+              </SidebarUsageBoundary>
+            </div>
+          </ScrollArea>
+        </div>
       ) : null}
     </section>
   );

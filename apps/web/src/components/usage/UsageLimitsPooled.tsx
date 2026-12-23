@@ -468,7 +468,7 @@ function SegmentTriggers({
             className={cn(
               "relative min-w-0 cursor-pointer rounded-md bg-muted text-start outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background data-[popup-open]:ring-1 data-[popup-open]:ring-inset data-[popup-open]:ring-border",
               inlineSingle
-                ? "h-[22px] transition-shadow hover:ring-1 hover:ring-inset hover:ring-foreground/15"
+                ? "h-5.5 transition-shadow hover:ring-1 hover:ring-inset hover:ring-foreground/15"
                 : "h-5 @2xl/pool:h-8",
             )}
           />
@@ -527,7 +527,7 @@ function SegmentTriggers({
         <div
           className={cn(
             "relative h-full min-w-0 items-center gap-1.5 overflow-hidden rounded-md text-xs",
-            inlineSingle ? "z-2 flex px-[3px]" : "hidden px-2 @2xl/pool:flex",
+            inlineSingle ? "z-2 flex px-0.75" : "hidden px-2 @2xl/pool:flex",
           )}
         >
           {showAccountName ? (
@@ -547,7 +547,7 @@ function SegmentTriggers({
               className={cn(
                 "ms-auto flex min-w-0 items-center gap-1.5 overflow-hidden rounded-sm whitespace-nowrap text-foreground tabular-nums",
                 inlineSingle
-                  ? "bg-background/[0.96] px-[5px] py-px text-[10.5px] leading-[13px]"
+                  ? "bg-background/[0.96] px-1.25 py-px text-3xs leading-3.25"
                   : "bg-background/85 px-1.5 py-0.5 text-2xs",
               )}
             >
@@ -560,7 +560,7 @@ function SegmentTriggers({
                     </span>
                   ) : null}
                   <span aria-hidden className="inline-flex items-center gap-0.5 font-semibold">
-                    <TicketIcon className={inlineSingle ? "size-[11px]" : "size-3"} aria-hidden />
+                    <TicketIcon className="size-3" aria-hidden />
                     {credits}
                   </span>
                 </>
@@ -717,21 +717,23 @@ function PoolWindowCard({
       className={cn(
         "grid items-center",
         compact
-          ? "grid-cols-[minmax(0,1fr)] gap-y-[5px] rounded-[var(--control-radius,8px)] border border-sidebar-border/60 bg-foreground/[0.02] px-2 py-1.5 transition-colors hover:border-sidebar-border/90 hover:bg-foreground/[0.03]"
+          ? "grid-cols-[minmax(0,1fr)] gap-y-1.25 rounded-lg border border-sidebar-border/60 bg-foreground/[0.02] px-2 py-1.5 transition-colors hover:border-sidebar-border/90 hover:bg-foreground/[0.03]"
           : "gap-x-6 gap-y-3 rounded-lg border border-border/60 p-4 md:grid-cols-[11rem_minmax(0,1fr)]",
       )}
     >
       <div
         className={cn(
           "flex",
-          compact ? "flex-row flex-wrap items-baseline justify-between gap-x-1.5" : "flex-col gap-1",
+          compact
+            ? "flex-row flex-wrap items-baseline justify-between gap-x-1.5"
+            : "flex-col gap-1",
         )}
       >
         {label !== null ? (
           <span
             className={cn(
               "font-medium",
-              compact ? "text-[11.5px] leading-[15px] text-foreground/88" : "text-sm text-foreground",
+              compact ? "text-xs leading-3.75 text-foreground/88" : "text-sm text-foreground",
             )}
           >
             {label ?? pool.label}
@@ -741,7 +743,7 @@ function PoolWindowCard({
           <span
             className={cn(
               "font-semibold text-foreground tabular-nums",
-              compact ? "text-[15px] leading-[19px]" : "text-3xl",
+              compact ? "text-base leading-4.75" : "text-3xl",
             )}
           >
             {usageLimitDisplayPercent(pool.remainingPercent, showUsed)}%
@@ -749,7 +751,7 @@ function PoolWindowCard({
           <span
             className={cn(
               "inline-flex items-center text-muted-foreground",
-              compact ? "gap-1 text-[11px] leading-[15px]" : "gap-2 text-sm",
+              compact ? "gap-1 text-2xs leading-3.75" : "gap-2 text-sm",
             )}
           >
             <span>
@@ -766,7 +768,7 @@ function PoolWindowCard({
           <span
             className={cn(
               "text-muted-foreground tabular-nums",
-              compact ? "basis-full text-[11px] leading-[14px]" : "text-xs",
+              compact ? "basis-full text-2xs leading-3.5" : "text-xs",
             )}
           >
             <T context="usage limit refill">
@@ -990,7 +992,7 @@ export function UsageLimitsPooled({
       notices.length === 0 &&
       externalLinks.length === 0 &&
       quotaSources.length === 0 ? (
-        <p className={cn("text-muted-foreground", compact ? "text-[11px]" : "text-sm")}>
+        <p className={cn("text-muted-foreground", compact ? "text-2xs" : "text-sm")}>
           <T>No provider on the selected environments reports subscription limits.</T>
         </p>
       ) : null}
