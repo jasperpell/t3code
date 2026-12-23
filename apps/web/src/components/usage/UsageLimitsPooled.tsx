@@ -343,6 +343,7 @@ function ActiveSegmentPopover({
  */
 function PoolSegment({
   account,
+  compact = false,
   ...props
 }: {
   readonly account: LimitAccount;
@@ -353,11 +354,12 @@ function PoolSegment({
   readonly now: number;
   readonly index: number;
   readonly showAccountName: boolean;
+  readonly compact?: boolean | undefined;
 }) {
   return account.redeem ? (
-    <RedeemableSegment account={account} redeemAt={account.redeem} {...props} />
+    <RedeemableSegment account={account} redeemAt={account.redeem} compact={compact} {...props} />
   ) : (
-    <SegmentTriggers account={account} redeem={null} {...props} />
+    <SegmentTriggers account={account} redeem={null} compact={compact} {...props} />
   );
 }
 
@@ -400,16 +402,19 @@ function SegmentTriggers({
   now,
   index,
   showAccountName,
+  compact = false,
 }: SegmentPayload & {
   readonly refillPercent: number;
   readonly color: string;
   readonly now: number;
   readonly index: number;
   readonly showAccountName: boolean;
+  readonly compact?: boolean | undefined;
 }) {
   const showUsed = useClientSettings((settings) => settings.usageLimitsShowUsed);
   const popover = use(SegmentPopoverContext) ?? undefined;
   const payload: SegmentPayload = { account, window, reset, redeem };
+  const inlineSingle = compact && !showAccountName;
   const remaining = remainingPercent(window);
   const displayed = usageLimitDisplayPercent(remaining, showUsed);
   const timeLeft = paceRemainingPercent(window, now);
@@ -460,7 +465,12 @@ function SegmentTriggers({
             type="button"
             style={{ gridColumn: index, gridRow: 1, ...paceMark?.gappedTrack }}
             aria-label={segmentLabel}
-            className="relative h-5 min-w-0 cursor-pointer rounded-md bg-muted text-start outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background data-[popup-open]:ring-1 data-[popup-open]:ring-inset data-[popup-open]:ring-border @2xl/pool:h-8"
+            className={cn(
+              "relative min-w-0 cursor-pointer rounded-md bg-muted text-start outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background data-[popup-open]:ring-1 data-[popup-open]:ring-inset data-[popup-open]:ring-border",
+              inlineSingle
+                ? "h-[22px] transition-shadow hover:ring-1 hover:ring-inset hover:ring-foreground/15"
+                : "h-5 @2xl/pool:h-8",
+            )}
           />
         }
       >
@@ -499,17 +509,27 @@ function SegmentTriggers({
         {paceMark ? (
           <span
             aria-hidden
-            className="absolute inset-y-0.5 w-0.5 -translate-x-1/2 rounded-full bg-foreground"
+            className={cn(
+              "absolute inset-y-0.5 w-0.5 -translate-x-1/2 rounded-full bg-foreground",
+              inlineSingle && "z-1",
+            )}
             style={paceMark.tick}
           />
         ) : null}
-        <span
-          aria-hidden
-          className="absolute inset-0 flex items-center justify-center overflow-hidden rounded-md text-3xs leading-none font-semibold text-foreground/80 tabular-nums @2xl/pool:hidden"
+        {!inlineSingle ? (
+          <span
+            aria-hidden
+            className="absolute inset-0 flex items-center justify-center overflow-hidden rounded-md text-3xs leading-none font-semibold text-foreground/80 tabular-nums @2xl/pool:hidden"
+          >
+            {index}
+          </span>
+        ) : null}
+        <div
+          className={cn(
+            "relative h-full min-w-0 items-center gap-1.5 overflow-hidden rounded-md text-xs",
+            inlineSingle ? "z-2 flex px-[3px]" : "hidden px-2 @2xl/pool:flex",
+          )}
         >
-          {index}
-        </span>
-        <div className="relative hidden h-full min-w-0 items-center gap-1.5 overflow-hidden rounded-md px-2 text-xs @2xl/pool:flex">
           {showAccountName ? (
             <AccountName
               account={account}
@@ -523,7 +543,14 @@ function SegmentTriggers({
             </span>
           ) : null}
           {resetsIn || credits ? (
-            <span className="ms-auto flex min-w-0 items-center gap-1.5 overflow-hidden rounded-sm bg-background/85 px-1.5 py-0.5 text-2xs whitespace-nowrap text-foreground tabular-nums">
+            <span
+              className={cn(
+                "ms-auto flex min-w-0 items-center gap-1.5 overflow-hidden rounded-sm whitespace-nowrap text-foreground tabular-nums",
+                inlineSingle
+                  ? "bg-background/[0.96] px-[5px] py-px text-[10.5px] leading-[13px]"
+                  : "bg-background/85 px-1.5 py-0.5 text-2xs",
+              )}
+            >
               {refillIn ?? ""}
               {credits ? (
                 <>
@@ -533,7 +560,7 @@ function SegmentTriggers({
                     </span>
                   ) : null}
                   <span aria-hidden className="inline-flex items-center gap-0.5 font-semibold">
-                    <TicketIcon className="size-3" aria-hidden />
+                    <TicketIcon className={inlineSingle ? "size-[11px]" : "size-3"} aria-hidden />
                     {credits}
                   </span>
                 </>
@@ -542,7 +569,7 @@ function SegmentTriggers({
           ) : null}
         </div>
       </PopoverTrigger>
-      <LegendRow payload={payload} color={color} now={now} index={index} />
+      {!inlineSingle ? <LegendRow payload={payload} color={color} now={now} index={index} /> : null}
     </>
   );
 }
@@ -619,17 +646,19 @@ function PoolBar({
   pool,
   color,
   now,
+  compact = false,
 }: {
   readonly pool: LimitPoolWindow;
   readonly color: string;
   readonly now: number;
+  readonly compact?: boolean | undefined;
 }) {
   const restores = new Map(pool.resets.map((reset) => [reset.member.account.key, reset]));
   const gt = useGT();
   return (
     <div className="@container/pool min-w-0">
       <div
-        className="grid gap-x-1 gap-y-1"
+        className={cn("grid gap-x-1", compact && pool.columns.length === 1 ? "gap-y-0" : "gap-y-1")}
         style={{ gridTemplateColumns: `repeat(${pool.columns.length}, minmax(0, 1fr))` }}
       >
         {pool.columns.map((member, position) =>
@@ -644,6 +673,7 @@ function PoolBar({
               now={now}
               index={position + 1}
               showAccountName={pool.columns.length > 1}
+              compact={compact}
             />
           ) : pool.kind === "monthly" && member.account.limits.zeroSpendCap ? (
             <div
@@ -670,27 +700,58 @@ function PoolWindowCard({
   now,
   label,
   description,
+  compact = false,
 }: {
   readonly pool: LimitPoolWindow;
   readonly color: string;
   readonly now: number;
   readonly label?: string | null | undefined;
   readonly description?: string | undefined;
+  readonly compact?: boolean | undefined;
 }) {
   const showUsed = useClientSettings((settings) => settings.usageLimitsShowUsed);
   const m = useMessages();
   const nextRefill = pool.resets.find((reset) => reset.at > now && reset.restoresPercent > 0);
   return (
-    <div className="grid items-center gap-x-6 gap-y-3 rounded-lg border border-border/60 p-4 md:grid-cols-[11rem_minmax(0,1fr)]">
-      <div className="flex flex-col gap-1">
+    <div
+      className={cn(
+        "grid items-center",
+        compact
+          ? "grid-cols-[minmax(0,1fr)] gap-y-[5px] rounded-[var(--control-radius,8px)] border border-sidebar-border/60 bg-foreground/[0.02] px-2 py-1.5 transition-colors hover:border-sidebar-border/90 hover:bg-foreground/[0.03]"
+          : "gap-x-6 gap-y-3 rounded-lg border border-border/60 p-4 md:grid-cols-[11rem_minmax(0,1fr)]",
+      )}
+    >
+      <div
+        className={cn(
+          "flex",
+          compact ? "flex-row flex-wrap items-baseline justify-between gap-x-1.5" : "flex-col gap-1",
+        )}
+      >
         {label !== null ? (
-          <span className="text-sm font-medium text-foreground">{label ?? pool.label}</span>
+          <span
+            className={cn(
+              "font-medium",
+              compact ? "text-[11.5px] leading-[15px] text-foreground/88" : "text-sm text-foreground",
+            )}
+          >
+            {label ?? pool.label}
+          </span>
         ) : null}
-        <span className="flex items-baseline gap-2">
-          <span className="text-3xl font-semibold text-foreground tabular-nums">
+        <span className={cn("flex items-baseline", compact ? "gap-1" : "gap-2")}>
+          <span
+            className={cn(
+              "font-semibold text-foreground tabular-nums",
+              compact ? "text-[15px] leading-[19px]" : "text-3xl",
+            )}
+          >
             {usageLimitDisplayPercent(pool.remainingPercent, showUsed)}%
           </span>
-          <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+          <span
+            className={cn(
+              "inline-flex items-center text-muted-foreground",
+              compact ? "gap-1 text-[11px] leading-[15px]" : "gap-2 text-sm",
+            )}
+          >
             <span>
               {showUsed ? (
                 <T context="consumed usage percentage">used</T>
@@ -702,7 +763,12 @@ function PoolWindowCard({
           </span>
         </span>
         {nextRefill && pool.columns.length > 1 ? (
-          <span className="text-xs text-muted-foreground tabular-nums">
+          <span
+            className={cn(
+              "text-muted-foreground tabular-nums",
+              compact ? "basis-full text-[11px] leading-[14px]" : "text-xs",
+            )}
+          >
             <T context="usage limit refill">
               <span className="font-medium text-foreground">
                 ↻ +<Var>{nextRefill.restoresPercent}</Var>%
@@ -712,7 +778,7 @@ function PoolWindowCard({
           </span>
         ) : null}
       </div>
-      <PoolBar pool={pool} color={color} now={now} />
+      <PoolBar pool={pool} color={color} now={now} compact={compact} />
       {description ? (
         <p className="text-xs text-muted-foreground md:col-span-2">{description}</p>
       ) : null}
@@ -778,29 +844,98 @@ function ExternalUsageInfo({ link }: { readonly link: ExternalUsageLink }) {
   );
 }
 
+function windowPaceHeadroom(window: LimitPoolWindow, now: number): number | null {
+  let best: number | null = null;
+  for (const column of window.columns) {
+    if (!column.window) continue;
+    const timeLeft = paceRemainingPercent(column.window, now);
+    if (timeLeft === null) continue;
+    const headroom = remainingPercent(column.window) - timeLeft;
+    if (best === null || headroom > best) best = headroom;
+  }
+  return best;
+}
+
+function poolPaceHeadroom(pool: LimitPool, now: number): number | null {
+  let best: number | null = null;
+  for (const window of displayLimitWindows(pool)) {
+    if (window.kind === "weekly") continue;
+    const headroom = windowPaceHeadroom(window, now);
+    if (headroom !== null && (best === null || headroom > best)) best = headroom;
+  }
+  return best;
+}
+
+function sortWindowsForCompact(
+  windows: readonly LimitPoolWindow[],
+  now: number,
+): readonly LimitPoolWindow[] {
+  return windows
+    .map((window, index) => ({
+      window,
+      index,
+      weekly: window.kind === "weekly",
+      headroom: window.kind === "weekly" ? null : windowPaceHeadroom(window, now),
+    }))
+    .sort((left, right) => {
+      if (left.weekly !== right.weekly) return left.weekly ? 1 : -1;
+      if (left.headroom !== null && right.headroom !== null && left.headroom !== right.headroom) {
+        return right.headroom - left.headroom;
+      }
+      if ((left.headroom === null) !== (right.headroom === null)) {
+        return left.headroom === null ? 1 : -1;
+      }
+      return left.index - right.index;
+    })
+    .map((entry) => entry.window);
+}
+
+function sortPoolsForCompact(pools: readonly LimitPool[], now: number): readonly LimitPool[] {
+  return pools
+    .map((pool, index) => ({ pool, index, headroom: poolPaceHeadroom(pool, now) }))
+    .sort((left, right) => {
+      if (left.headroom !== null && right.headroom !== null && left.headroom !== right.headroom) {
+        return right.headroom - left.headroom;
+      }
+      if ((left.headroom === null) !== (right.headroom === null)) {
+        return left.headroom === null ? 1 : -1;
+      }
+      return left.index - right.index;
+    })
+    .map((entry) => entry.pool);
+}
+
 function PoolSection({
   pool,
   now,
   links,
+  compact = false,
 }: {
   readonly pool: LimitPool;
   readonly now: number;
   readonly links: readonly ExternalUsageLink[];
+  readonly compact?: boolean | undefined;
 }) {
   const color = barColor(pool.driver);
   const label = providerClients.get(pool.driver)?.label ?? String(pool.driver);
-  const windows = displayLimitWindows(pool);
+  const rawWindows = displayLimitWindows(pool);
+  const windows = compact ? sortWindowsForCompact(rawWindows, now) : rawWindows;
   const m = useMessages();
   return (
-    <section className="flex flex-col gap-3">
+    <section className={cn("flex flex-col", compact ? "gap-1" : "gap-3")}>
       <div className="flex items-center gap-1">
-        <h2 className="flex items-center gap-2 text-sm font-medium text-foreground">
+        <h2
+          className={cn(
+            "flex items-center font-medium text-foreground",
+            compact ? "gap-1.5 text-xs leading-4" : "gap-2 text-sm",
+          )}
+        >
           <ProviderInstanceIcon
             driverKind={pool.driver}
             displayName={label}
             indicatorBackground="var(--background)"
-            className="size-5"
-            iconClassName="size-4 text-foreground/80"
+            className={compact ? "size-4" : "size-5"}
+            iconClassName={cn("text-foreground/80", compact ? "size-3.5" : "size-4")}
           />
           {label}
         </h2>
@@ -818,7 +953,8 @@ function PoolSection({
             color={color}
             now={now}
             label={details?.label}
-            description={details?.description}
+            description={compact ? undefined : details?.description}
+            compact={compact}
           />
         );
       })}
@@ -829,16 +965,19 @@ function PoolSection({
 export function UsageLimitsPooled({
   presentations,
   now,
+  compact = false,
 }: {
   readonly presentations: LimitPresentations;
   readonly now: number;
+  readonly compact?: boolean | undefined;
 }) {
   const showUsed = useClientSettings((settings) => settings.usageLimitsShowUsed);
   const gt = useGT();
   const m = useMessages();
   const [segmentPopover] = useState(() => PopoverCreateHandle<SegmentPayload>());
   const segmentPopoverActions = useRef<PopoverPrimitive.Root.Actions | null>(null);
-  const pools = collectLimitPools(collectLimitAccounts(presentations), now);
+  const rawPools = collectLimitPools(collectLimitAccounts(presentations), now);
+  const pools = compact ? sortPoolsForCompact(rawPools, now) : rawPools;
   const quotaSources = collectHttpQuotaSources(presentations);
   const notices = collectLimitNotices(presentations, m);
   const externalLinks = collectExternalUsageLinks(presentations, m);
@@ -846,12 +985,12 @@ export function UsageLimitsPooled({
     (link) => !pools.some((pool) => pool.driver === link.driver),
   );
   return (
-    <div className="flex flex-col gap-8">
+    <div className={cn("flex flex-col", compact ? "gap-2.5" : "gap-8")}>
       {pools.length === 0 &&
       notices.length === 0 &&
       externalLinks.length === 0 &&
       quotaSources.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
+        <p className={cn("text-muted-foreground", compact ? "text-[11px]" : "text-sm")}>
           <T>No provider on the selected environments reports subscription limits.</T>
         </p>
       ) : null}
@@ -862,6 +1001,7 @@ export function UsageLimitsPooled({
               pool={pool}
               now={now}
               links={externalLinks.filter((link) => link.driver === pool.driver)}
+              compact={compact}
             />
           </Fragment>
         ))}
